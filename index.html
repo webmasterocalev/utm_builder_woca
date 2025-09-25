@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de UTMs Woca</title>
+    <style>
+        :root {
+            --gradient-start: #e06141;
+            --gradient-end: #e14081;
+            --background-color: #fefaf8;
+            --text-color: #333;
+            --border-color: #f0ded2;
+            --success-color: #2ecc71;
+            --white-color: #ffffff;
+            --gray-color: #666666;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--white-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        header {
+            background-image: linear-gradient(90deg, var(--gradient-end), var(--gradient-start));
+            padding: 25px 20px;
+            text-align: center;
+            color: var(--white-color);
+        }
+        header h1 { 
+            margin: 0; 
+            font-size: 28px; 
+            font-weight: 700;
+        }
+        main { padding: 25px 30px; }
+        .form-section {
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+        }
+        .form-section:last-child { border-bottom: none; padding-bottom: 10px; }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        label small {
+            font-weight: 400;
+            color: var(--gray-color);
+            font-style: italic;
+        }
+        input[type="text"], input[type="url"], select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus, input[type="url"]:focus, select:focus {
+            outline: none;
+            border-color: var(--gradient-start);
+            box-shadow: 0 0 0 3px rgba(224, 97, 65, 0.25);
+        }
+        .campaign-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 100px;
+            gap: 15px;
+        }
+        .output-section { margin-top: 20px; }
+        #final-url {
+            width: 100%;
+            padding: 12px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            background-color: #f5f5f5;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            word-wrap: break-word;
+            min-height: 80px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .button-group { display: flex; gap: 15px; margin-top: 15px; }
+        button {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            flex-grow: 1;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        button:active { 
+            transform: translateY(0); 
+            box-shadow: none;
+        }
+        .btn-primary { 
+            background-image: linear-gradient(90deg, var(--gradient-end), var(--gradient-start));
+            color: var(--white-color); 
+        }
+        .btn-secondary { 
+            background-color: var(--success-color); 
+            color: var(--white-color); 
+        }
+        .btn-secondary:hover { background-color: #27ae60; }
+        #status-message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+            transition: opacity 0.3s;
+        }
+        #status-message.success { background-color: #e1f9f0; color: #27ae60; }
+        #status-message.error { background-color: #fde2e2; color: #c0392b; }
+        footer {
+            background-color: #f5f5f5;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray-color);
+        }
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            main { padding: 20px; }
+            .campaign-group { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gerador de UTMs Woca</h1>
+        </header>
+        <main>
+            <div class="form-section">
+                 <div class="form-group">
+                    <label for="base-url">URL de Destino <small>(O link para onde o usuário será levado)</small></label>
+                    <input type="url" id="base-url" placeholder="https://woca.ocalev.com.br/planos_precos" required>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="utm-source">Fonte (utm_source) <small>(Onde está o link? Ex: instagram)</small></label>
+                    <select id="utm-source">
+                        <option value="instagram">Instagram</option>
+                        <option value="youtube">Youtube</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="crm">CRM</option>
+                        <option value="blog">Blog</option>
+                        <option value="google">Google</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="parceiro">Parceiro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="utm-medium">Mídia (utm_medium) <small>(Como o link foi entregue? Ex: post)</small></label>
+                    <select id="utm-medium">
+                        <option value="post">Post</option>
+                        <option value="story">Story</option>
+                        <option value="linkbio">Link na Bio</option>
+                        <option value="video">Vídeo</option>
+                        <option value="shorts">Shorts</option>
+                        <option value="email">Email</option>
+                        <option value="popup">Pop-up</option>
+                        <option value="group">Grupo (WhatsApp)</option>
+                        <option value="klinko">Disparo (WhatsApp)</option>
+                        <option value="cpc">CPC (Mídia Paga)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Campanha (utm_campaign) <small>(Por que estamos divulgando?)</small></label>
+                    <div class="campaign-group">
+                        <select id="campaign-objetivo">
+                            <option value="venda">Venda</option>
+                            <option value="divulgacao">Divulgação</option>
+                            <option value="educacional">Educacional</option>
+                            <option value="evento">Evento</option>
+                            <option value="institucional">Institucional</option>
+                        </select>
+                        <input type="text" id="campaign-iniciativa" placeholder="ex: semana_do_cliente">
+                        <input type="text" id="campaign-data">
+                    </div>
+                </div>
+                 <div class="form-group">
+                    <label for="utm-content">Conteúdo (utm_content) <small>(Qual link específico? Ex: cta_rodape) - Opcional</small></label>
+                    <input type="text" id="utm-content" placeholder="ex: botao_assine_agora">
+                </div>
+            </div>
+
+            <div class="output-section">
+                <label for="final-url"><strong>URL Final Gerada</strong></label>
+                <textarea id="final-url" readonly></textarea>
+                <div class="button-group">
+                    <button id="copy-url-btn" class="btn-primary">Copiar URL</button>
+                    <button id="register-btn" class="btn-secondary">Registrar na Planilha</button>
+                </div>
+                <div id="status-message"></div>
+            </div>
+        </main>
+        <footer>
+            <p>&copy; <span id="year"></span> Woca Elétrica por Ocalev. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURAÇÃO ---
+            // A URL do seu App da Web do Google Apps Script foi inserida aqui.
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4NpHoXiboyYBBDKxlEHLkq_Yi-zBgAD5jkPtFdSw5fZD7D-DUHbQ4uQFxD2HPWdAh/exec';
+            // --- FIM DA CONFIGURAÇÃO ---
+
+            // Elementos do DOM
+            const baseUrlInput = document.getElementById('base-url');
+            const utmSourceInput = document.getElementById('utm-source');
+            const utmMediumInput = document.getElementById('utm-medium');
+            const campaignObjetivoInput = document.getElementById('campaign-objetivo');
+            const campaignIniciativaInput = document.getElementById('campaign-iniciativa');
+            const campaignDataInput = document.getElementById('campaign-data');
+            const utmContentInput = document.getElementById('utm-content');
+            const finalUrlTextarea = document.getElementById('final-url');
+            const copyUrlBtn = document.getElementById('copy-url-btn');
+            const registerBtn = document.getElementById('register-btn');
+            const statusMessage = document.getElementById('status-message');
+
+            document.getElementById('year').textContent = new Date().getFullYear();
+
+            const setCampaignDate = () => {
+                const now = new Date();
+                const year = now.getFullYear().toString().slice(-2);
+                const month = (now.getMonth() + 1).toString().padStart(2, '0');
+                campaignDataInput.value = `${year}${month}`;
+            };
+
+            const sanitize = (str) => str.trim().toLowerCase().replace(/\s+/g, '_');
+
+            const generateUrl = () => {
+                let baseUrl = baseUrlInput.value.trim();
+                if (!baseUrl) {
+                    finalUrlTextarea.value = 'Por favor, insira uma URL de destino.';
+                    return;
+                }
+                if (baseUrl.endsWith('/')) {
+                    baseUrl = baseUrl.slice(0, -1);
+                }
+
+                const params = new URLSearchParams();
+                const utmSource = sanitize(utmSourceInput.value);
+                if (utmSource) params.append('utm_source', utmSource);
+                
+                const utmMedium = sanitize(utmMediumInput.value);
+                if (utmMedium) params.append('utm_medium', utmMedium);
+
+                const objetivo = sanitize(campaignObjetivoInput.value);
+                const iniciativa = sanitize(campaignIniciativaInput.value);
+                const data = campaignDataInput.value;
+                if (objetivo && iniciativa && data) {
+                    params.append('utm_campaign', `${objetivo}_${iniciativa}_${data}`);
+                }
+
+                const utmContent = sanitize(utmContentInput.value);
+                if (utmContent) params.append('utm_content', utmContent);
+
+                const queryString = params.toString();
+                finalUrlTextarea.value = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+            };
+
+            const copyUrl = () => {
+                finalUrlTextarea.select();
+                document.execCommand('copy');
+                copyUrlBtn.textContent = 'Copiado!';
+                setTimeout(() => { copyUrlBtn.textContent = 'Copiar URL'; }, 2000);
+            };
+
+            const showStatusMessage = (message, type) => {
+                statusMessage.textContent = message;
+                statusMessage.className = type;
+                statusMessage.style.display = 'block';
+                setTimeout(() => { statusMessage.style.display = 'none'; }, 4000);
+            };
+
+            const registerInSheet = async () => {
+                if (!SCRIPT_URL) {
+                    showStatusMessage('ERRO: A URL do script não foi configurada no código HTML.', 'error');
+                    return;
+                }
+
+                const data = {
+                    timestamp: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+                    finalUrl: finalUrlTextarea.value,
+                    baseUrl: baseUrlInput.value,
+                    source: utmSourceInput.value,
+                    medium: utmMediumInput.value,
+                    campaign: `${campaignObjetivoInput.value}_${campaignIniciativaInput.value}_${campaignDataInput.value}`,
+                    content: utmContentInput.value,
+                };
+
+                registerBtn.textContent = 'Registrando...';
+                registerBtn.disabled = true;
+
+                try {
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'cors', 
+                        cache: 'no-cache',
+                        headers: {
+                          'Content-Type': 'text/plain;charset=utf-8',
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.json(); 
+
+                    if (result.status === 'success') {
+                        showStatusMessage('UTM registrada na planilha com sucesso!', 'success');
+                    } else {
+                        throw new Error(result.message || 'Erro desconhecido retornado pelo script.');
+                    }
+
+                } catch (error) {
+                    console.error('Erro ao registrar na planilha:', error);
+                    showStatusMessage('Falha ao registrar. Verifique o console e a URL do script.', 'error');
+                } finally {
+                    registerBtn.textContent = 'Registrar na Planilha';
+                    registerBtn.disabled = false;
+                }
+            };
+
+            const inputs = [baseUrlInput, utmSourceInput, utmMediumInput, campaignObjetivoInput, campaignIniciativaInput, utmContentInput, campaignDataInput];
+            inputs.forEach(input => input.addEventListener('input', generateUrl));
+            copyUrlBtn.addEventListener('click', copyUrl);
+            registerBtn.addEventListener('click', registerInSheet);
+
+            setCampaignDate();
+            generateUrl();
+        });
+    </script>
+</body>
+</html>
+
