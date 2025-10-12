@@ -80,11 +80,12 @@
             border-color: var(--gradient-start);
             box-shadow: 0 0 0 3px rgba(224, 97, 65, 0.25);
         }
-        .campaign-group {
+        .campaign-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 100px;
             gap: 15px;
         }
+        .geral-grid { grid-template-columns: 1fr 1fr 100px; }
+        .paga-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
         .output-section { margin-top: 20px; }
         #final-url {
             width: 100%;
@@ -153,10 +154,36 @@
             font-size: 12px;
             color: var(--gray-color);
         }
+        .hidden { display: none; }
+        .campaign-type-selector {
+            display: flex;
+            gap: 10px;
+            background-color: var(--light-gray-bg);
+            padding: 5px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .campaign-type-selector label {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 600;
+        }
+        .campaign-type-selector input { display: none; }
+        .campaign-type-selector input:checked + label {
+            background-color: var(--white-color);
+            color: var(--gradient-start);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 700px) {
+            .geral-grid, .paga-grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 600px) {
             body { padding: 10px; }
             main { padding: 20px; }
-            .campaign-group { grid-template-columns: 1fr; }
             .button-group { flex-direction: column; }
         }
     </style>
@@ -179,43 +206,86 @@
                     <label for="utm-source">Fonte (utm_source) <small>(Onde está o link? Ex: instagram)</small></label>
                     <select id="utm-source">
                         <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="linkedin">LinkedIn</option>
                         <option value="youtube">Youtube</option>
                         <option value="whatsapp">WhatsApp</option>
                         <option value="crm">CRM</option>
                         <option value="blog">Blog</option>
                         <option value="google">Google</option>
-                        <option value="facebook">Facebook</option>
-                        <option value="linkedin">LinkedIn</option>
+                        <option value="meta">Meta (Anúncios)</option>
                         <option value="parceiro">Parceiro</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="utm-medium">Mídia (utm_medium) <small>(Como o link foi entregue? Ex: post)</small></label>
                     <select id="utm-medium">
-                        <option value="post">Post</option>
-                        <option value="story">Story</option>
-                        <option value="linkbio">Link na Bio</option>
-                        <option value="video">Vídeo</option>
-                        <option value="shorts">Shorts</option>
+                        <option value="cpc">CPC (Busca)</option>
+                        <option value="display">Display (PMax, Demand Gen)</option>
+                        <option value="paid_social">Paid Social (Anúncios Sociais)</option>
                         <option value="email">Email</option>
+                        <option value="post">Post Orgânico</option>
+                        <option value="story">Story Orgânico</option>
+                        <option value="linkbio">Link na Bio</option>
+                        <option value="video">Vídeo Orgânico</option>
+                        <option value="shorts">Shorts Orgânico</option>
                         <option value="popup">Pop-up</option>
                         <option value="group">Grupo (WhatsApp)</option>
                         <option value="klinko">Disparo (WhatsApp)</option>
-                        <option value="cpc">CPC (Mídia Paga)</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Campanha (utm_campaign) <small>(Por que estamos divulgando?)</small></label>
-                    <div class="campaign-group">
-                        <select id="campaign-objetivo">
+
+                    <div class="campaign-type-selector">
+                        <input type="radio" id="type-geral" name="campaign-type" value="geral" checked>
+                        <label for="type-geral">Marketing Geral</label>
+                        
+                        <input type="radio" id="type-paga" name="campaign-type" value="paga">
+                        <label for="type-paga">Mídia Paga</label>
+                    </div>
+
+                    <!-- Campos para Marketing Geral -->
+                    <div id="geral-campaign-fields" class="campaign-grid geral-grid">
+                        <select id="geral-objetivo">
+                            <option value="" disabled selected>Objetivo</option>
                             <option value="venda">Venda</option>
                             <option value="divulgacao">Divulgação</option>
                             <option value="educacional">Educacional</option>
                             <option value="evento">Evento</option>
                             <option value="institucional">Institucional</option>
                         </select>
-                        <input type="text" id="campaign-iniciativa" placeholder="ex: semana_do_cliente">
-                        <input type="text" id="campaign-data">
+                        <input type="text" id="geral-iniciativa" placeholder="Iniciativa (ex: semana_cliente)">
+                        <input type="text" id="geral-data" placeholder="Data (AAMM)">
+                    </div>
+
+                    <!-- Campos para Mídia Paga -->
+                    <div id="paga-campaign-fields" class="campaign-grid paga-grid hidden">
+                        <select id="paga-produto">
+                            <option value="" disabled selected>Produto</option>
+                            <option value="woca-b2c">Woca B2C</option>
+                            <option value="woca-b2b">Woca B2B</option>
+                        </select>
+                        <select id="paga-objetivo">
+                            <option value="" disabled selected>Objetivo</option>
+                            <option value="conv-trial">Conversão Trial</option>
+                            <option value="conv-planos">Conversão Planos</option>
+                        </select>
+                        <select id="paga-campanha">
+                            <option value="" disabled selected>Campanha</option>
+                            <option value="search">Search</option>
+                            <option value="meta-ads">Meta Ads</option>
+                            <option value="demand-gen">Demand Gen</option>
+                            <option value="pmax">PMax</option>
+                        </select>
+                        <select id="paga-publico">
+                            <option value="" disabled selected>Público</option>
+                            <option value="meio-de-funil">Meio de Funil</option>
+                            <option value="brand-terms">Termos de Marca</option>
+                            <option value="rmkt">Remarketing</option>
+                        </select>
+                        <input type="text" id="paga-duracao" placeholder="Duração (ex: always-on)">
                     </div>
                 </div>
                  <div class="form-group">
@@ -247,19 +317,34 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- CONFIGURAÇÃO ---
-            // A URL do seu App da Web do Google Apps Script foi inserida aqui.
             const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4NpHoXiboyYBBDKxlEHLkq_Yi-zBgAD5jkPtFdSw5fZD7D-DUHbQ4uQFxD2HPWdAh/exec';
-            // --- FIM DA CONFIGURAÇÃO ---
+            
+            const geralCampaignFields = document.getElementById('geral-campaign-fields');
+            const pagaCampaignFields = document.getElementById('paga-campaign-fields');
+            const campaignTypeRadios = document.querySelectorAll('input[name="campaign-type"]');
+            
+            const campaignInputs = {
+                geral: {
+                    objetivo: document.getElementById('geral-objetivo'),
+                    iniciativa: document.getElementById('geral-iniciativa'),
+                    data: document.getElementById('geral-data'),
+                },
+                paga: {
+                    produto: document.getElementById('paga-produto'),
+                    objetivo: document.getElementById('paga-objetivo'),
+                    campanha: document.getElementById('paga-campanha'),
+                    publico: document.getElementById('paga-publico'),
+                    duracao: document.getElementById('paga-duracao'),
+                }
+            };
+            
+            const otherInputs = {
+                baseUrl: document.getElementById('base-url'),
+                utmSource: document.getElementById('utm-source'),
+                utmMedium: document.getElementById('utm-medium'),
+                utmContent: document.getElementById('utm-content'),
+            };
 
-            // Elementos do DOM
-            const baseUrlInput = document.getElementById('base-url');
-            const utmSourceInput = document.getElementById('utm-source');
-            const utmMediumInput = document.getElementById('utm-medium');
-            const campaignObjetivoInput = document.getElementById('campaign-objetivo');
-            const campaignIniciativaInput = document.getElementById('campaign-iniciativa');
-            const campaignDataInput = document.getElementById('campaign-data');
-            const utmContentInput = document.getElementById('utm-content');
             const finalUrlTextarea = document.getElementById('final-url');
             const copyUrlBtn = document.getElementById('copy-url-btn');
             const registerBtn = document.getElementById('register-btn');
@@ -271,13 +356,26 @@
                 const now = new Date();
                 const year = now.getFullYear().toString().slice(-2);
                 const month = (now.getMonth() + 1).toString().padStart(2, '0');
-                campaignDataInput.value = `${year}${month}`;
+                campaignInputs.geral.data.value = `${year}${month}`;
+                campaignInputs.paga.duracao.placeholder = `Data (ex: ${year}${month}) ou always-on`;
             };
 
-            const sanitize = (str) => str.trim().toLowerCase().replace(/\s+/g, '_');
+            const sanitize = (str) => str ? str.trim().toLowerCase().replace(/\s+/g, '_') : '';
+            
+            const toggleCampaignFields = () => {
+                const selectedType = document.querySelector('input[name="campaign-type"]:checked').value;
+                if (selectedType === 'geral') {
+                    geralCampaignFields.classList.remove('hidden');
+                    pagaCampaignFields.classList.add('hidden');
+                } else {
+                    geralCampaignFields.classList.add('hidden');
+                    pagaCampaignFields.classList.remove('hidden');
+                }
+                generateUrl();
+            };
 
             const generateUrl = () => {
-                let baseUrl = baseUrlInput.value.trim();
+                let baseUrl = otherInputs.baseUrl.value.trim();
                 if (!baseUrl) {
                     finalUrlTextarea.value = 'Por favor, insira uma URL de destino.';
                     return;
@@ -287,24 +385,45 @@
                 }
 
                 const params = new URLSearchParams();
-                const utmSource = sanitize(utmSourceInput.value);
+                const utmSource = sanitize(otherInputs.utmSource.value);
                 if (utmSource) params.append('utm_source', utmSource);
                 
-                const utmMedium = sanitize(utmMediumInput.value);
+                const utmMedium = sanitize(otherInputs.utmMedium.value);
                 if (utmMedium) params.append('utm_medium', utmMedium);
 
-                const objetivo = sanitize(campaignObjetivoInput.value);
-                const iniciativa = sanitize(campaignIniciativaInput.value);
-                const data = campaignDataInput.value;
-                if (objetivo && iniciativa && data) {
-                    params.append('utm_campaign', `${objetivo}_${iniciativa}_${data}`);
+                const selectedType = document.querySelector('input[name="campaign-type"]:checked').value;
+                let campaignString = '';
+
+                if (selectedType === 'geral') {
+                    const { objetivo, iniciativa, data } = campaignInputs.geral;
+                    campaignString = [objetivo.value, iniciativa.value, data.value]
+                        .map(sanitize).filter(Boolean).join('_');
+                } else {
+                    const { produto, objetivo, campanha, publico, duracao } = campaignInputs.paga;
+                    campaignString = [produto.value, objetivo.value, campanha.value, publico.value, duracao.value]
+                        .map(sanitize).filter(Boolean).join('_');
+                }
+                
+                if (campaignString) {
+                    params.append('utm_campaign', campaignString);
                 }
 
-                const utmContent = sanitize(utmContentInput.value);
+                const utmContent = sanitize(otherInputs.utmContent.value);
                 if (utmContent) params.append('utm_content', utmContent);
 
                 const queryString = params.toString();
                 finalUrlTextarea.value = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+            };
+            
+            const getCampaignStringForRegistration = () => {
+                const selectedType = document.querySelector('input[name="campaign-type"]:checked').value;
+                if (selectedType === 'geral') {
+                     const { objetivo, iniciativa, data } = campaignInputs.geral;
+                     return [objetivo.value, iniciativa.value, data.value].filter(Boolean).join('_');
+                } else {
+                    const { produto, objetivo, campanha, publico, duracao } = campaignInputs.paga;
+                    return [produto.value, objetivo.value, campanha.value, publico.value, duracao.value].filter(Boolean).join('_');
+                }
             };
 
             const copyUrl = () => {
@@ -330,11 +449,11 @@
                 const data = {
                     timestamp: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
                     finalUrl: finalUrlTextarea.value,
-                    baseUrl: baseUrlInput.value,
-                    source: utmSourceInput.value,
-                    medium: utmMediumInput.value,
-                    campaign: `${campaignObjetivoInput.value}_${campaignIniciativaInput.value}_${campaignDataInput.value}`,
-                    content: utmContentInput.value,
+                    baseUrl: otherInputs.baseUrl.value,
+                    source: otherInputs.utmSource.value,
+                    medium: otherInputs.utmMedium.value,
+                    campaign: getCampaignStringForRegistration(),
+                    content: otherInputs.utmContent.value,
                 };
 
                 registerBtn.textContent = 'Registrando...';
@@ -345,19 +464,14 @@
                         method: 'POST',
                         mode: 'cors', 
                         cache: 'no-cache',
-                        headers: {
-                          'Content-Type': 'text/plain;charset=utf-8',
-                        },
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(data)
                     });
                     
                     const result = await response.json(); 
-
                     if (result.status === 'success') {
                         showStatusMessage('UTM registrada na planilha com sucesso!', 'success');
-                    } else {
-                        throw new Error(result.message || 'Erro desconhecido retornado pelo script.');
-                    }
+                    } else { throw new Error(result.message || 'Erro desconhecido retornado pelo script.'); }
 
                 } catch (error) {
                     console.error('Erro ao registrar na planilha:', error);
@@ -367,14 +481,20 @@
                     registerBtn.disabled = false;
                 }
             };
-
-            const inputs = [baseUrlInput, utmSourceInput, utmMediumInput, campaignObjetivoInput, campaignIniciativaInput, utmContentInput, campaignDataInput];
-            inputs.forEach(input => input.addEventListener('input', generateUrl));
+            
+            const allInputs = [
+                ...Object.values(otherInputs),
+                ...Object.values(campaignInputs.geral),
+                ...Object.values(campaignInputs.paga)
+            ];
+            
+            allInputs.forEach(input => input.addEventListener('input', generateUrl));
+            campaignTypeRadios.forEach(radio => radio.addEventListener('change', toggleCampaignFields));
             copyUrlBtn.addEventListener('click', copyUrl);
             registerBtn.addEventListener('click', registerInSheet);
 
             setCampaignDate();
-            generateUrl();
+            toggleCampaignFields(); // Call on load to set initial state
         });
     </script>
 </body>
